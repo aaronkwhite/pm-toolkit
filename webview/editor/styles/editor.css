@@ -1832,14 +1832,16 @@ html, body {
   min-width: 60px;
 }
 
+/* Fixed colors: the VS Code find tokens give no contrast between matches in some themes. */
 .pm-find-match {
-  background: var(--vscode-editor-findMatchHighlightBackground, rgba(234, 92, 0, 0.33));
+  background: rgba(255, 213, 79, 0.22);
   border-radius: 2px;
 }
 
 .pm-find-match-active {
-  background: var(--vscode-editor-findMatchBackground, rgba(246, 185, 77, 0.7));
+  background: rgba(255, 213, 79, 0.55);
   border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 170, 0, 0.9);
 }
 
 .pm-find-bar button {

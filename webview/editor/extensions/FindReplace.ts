@@ -49,6 +49,16 @@ declare module '@tiptap/core' {
   }
 }
 
+// tr.scrollIntoView() does nothing while the find input has focus, so scroll the DOM node.
+function scrollActiveMatchIntoView(): void {
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.pm-find-match-active');
+    if (el) {
+      el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+    }
+  });
+}
+
 function findMatches(doc: ProseMirrorNode, query: string): { from: number; to: number }[] {
   if (!query) return [];
   const matches: { from: number; to: number }[] = [];
@@ -157,6 +167,7 @@ export const FindReplace = Extension.create({
           if (dispatch) {
             tr.setMeta(findReplaceKey, { query, activeIndex: 0 });
             dispatch(tr);
+            scrollActiveMatchIntoView();
           }
           return true;
         },
@@ -178,6 +189,7 @@ export const FindReplace = Extension.create({
               tr.scrollIntoView();
             }
             dispatch(tr);
+            scrollActiveMatchIntoView();
           }
           return true;
         },
@@ -199,6 +211,7 @@ export const FindReplace = Extension.create({
               tr.scrollIntoView();
             }
             dispatch(tr);
+            scrollActiveMatchIntoView();
           }
           return true;
         },
