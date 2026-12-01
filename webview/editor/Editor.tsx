@@ -447,6 +447,47 @@ export function Editor({ initialContent = '', filename = 'untitled.md' }: Editor
     setCommentPopover(null)
   }, [commentPopover, editor, focusAtCommentMark])
 
+  // Link extension has openOnClick: false. #anchors scroll to the heading,
+  // everything else goes to the extension host.
+  useEffect(() => {
+    if (!editor) return
+
+    const slugify = (text: string): string =>
+      text
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+
+    const scrollToAnchor = (slug: string) => {
+      const target = decodeURIComponent(slug).toLowerCase()
+      const headings = editor.view.dom.querySelectorAll('h1, h2, h3, h4, h5, h6')
+      const heading = Array.from(headings).find((el) => slugify(el.textContent || '') === target)
+      heading?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement | null)?.closest('a')
+      const href = link?.getAttribute('href')
+      if (!href) return
+
+      e.preventDefault()
+
+      if (href.startsWith('#')) {
+        scrollToAnchor(href.slice(1))
+        return
+      }
+
+      // VS Code ignores the fragment when opening a file.
+      const path = href.replace(/#.*$/, '')
+      getVSCode().postMessage({ type: 'openFile', payload: { path: path || href } })
+    }
+
+    const dom = editor.view.dom
+    dom.addEventListener('click', onClick)
+    return () => dom.removeEventListener('click', onClick)
+  }, [editor])
+
   console.log('[PM Toolkit] editor instance:', editor ? 'created' : 'null')
 
   if (!editor) {
