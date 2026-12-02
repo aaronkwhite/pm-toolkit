@@ -171,6 +171,11 @@ export function Editor({ initialContent = '', filename = 'untitled.md' }: Editor
       CommentMark,
       WikiLink,
     ],
+    editorProps: {
+      // Copy plain text instead of HTML markup for selections inside table cells.
+      clipboardTextSerializer: (slice) =>
+        slice.content.textBetween(0, slice.content.size, '\n'),
+    },
     content: initialContent,
     onUpdate: ({ editor }) => {
       if (isUpdatingFromExtension.current) return

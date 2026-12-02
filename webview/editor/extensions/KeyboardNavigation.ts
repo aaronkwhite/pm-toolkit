@@ -428,6 +428,9 @@ function insertParagraphBeforeSelection(editor: any): boolean {
 export const KeyboardNavigation = Extension.create({
   name: 'keyboardNavigation',
 
+  // Runs before StarterKit's shortcuts (priority 100).
+  priority: 1000,
+
   addKeyboardShortcuts() {
     return {
       // Home key - move to start of current line/block
@@ -607,6 +610,62 @@ export const KeyboardNavigation = Extension.create({
     const editor = this.editor;
 
     return [
+      // Mod-A inside a table cell selects the cell first, a second press selects the
+      // document. A keydown listener in the capture phase is needed because the core
+      // Keymap extension handles Mod-A before any tiptap shortcut or keymap plugin.
+      new Plugin({
+        key: new PluginKey('tableCellSelectAll'),
+        view(editorView) {
+          const handler = (event: KeyboardEvent) => {
+            const isModA =
+              (event.metaKey || event.ctrlKey) &&
+              !event.shiftKey &&
+              !event.altKey &&
+              event.key.toLowerCase() === 'a';
+            if (!isModA) return;
+
+            const { state } = editorView;
+            const { selection } = state;
+            const { $from } = selection;
+
+            let cellDepth = -1;
+            for (let depth = $from.depth; depth > 0; depth--) {
+              const node = $from.node(depth);
+              if (
+                node.type.name === 'tableCell' ||
+                node.type.name === 'tableHeader'
+              ) {
+                cellDepth = depth;
+                break;
+              }
+            }
+            if (cellDepth === -1) return;
+
+            const cellStart = $from.start(cellDepth);
+            const cellEnd = $from.end(cellDepth);
+
+            // Cell already selected: let the default select-all run.
+            if (selection.from === cellStart && selection.to === cellEnd) {
+              return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            editorView.dispatch(
+              state.tr.setSelection(
+                TextSelection.create(state.doc, cellStart, cellEnd)
+              )
+            );
+          };
+          editorView.dom.addEventListener('keydown', handler, true);
+          return {
+            destroy() {
+              editorView.dom.removeEventListener('keydown', handler, true);
+            },
+          };
+        },
+      }),
+
       new Plugin({
         key: new PluginKey('gapClickHandler'),
         props: {
