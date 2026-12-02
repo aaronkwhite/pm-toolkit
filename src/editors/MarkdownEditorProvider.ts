@@ -146,6 +146,14 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     webviewPanel: vscode.WebviewPanel,
     _token: vscode.CancellationToken
   ): Promise<void> {
+    // Diff and history views (git, gitlens, scm, local history) open in the text editor.
+    const scheme = document.uri.scheme;
+    if (scheme !== 'file' && scheme !== 'untitled') {
+      webviewPanel.dispose();
+      await vscode.commands.executeCommand('vscode.openWith', document.uri, 'default');
+      return;
+    }
+
     // Track this editor panel and document
     MarkdownEditorProvider.activeEditors.set(document.uri.toString(), webviewPanel);
     MarkdownEditorProvider.activeDocuments.set(document.uri.toString(), document);

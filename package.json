@@ -123,6 +123,15 @@
         "priority": "default"
       }
     ],
+    "configurationDefaults": {
+      "workbench.editorAssociations": {
+        "git:/**/*.md": "default",
+        "gitlens:/**/*.md": "default",
+        "git-graph:/**/*.md": "default",
+        "vscode-scm:/**/*.md": "default",
+        "vscode-local-history:/**/*.md": "default"
+      }
+    },
     "commands": [
       {
         "command": "pmtoolkit.newKanbanBoard",
