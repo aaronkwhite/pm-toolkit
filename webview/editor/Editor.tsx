@@ -185,7 +185,10 @@ export function Editor({ initialContent = '', filename = 'untitled.md' }: Editor
       }
 
       updateTimeout.current = window.setTimeout(() => {
-        const markdown = editor.storage.markdown.getMarkdown()
+        // The editor only holds the body; put the frontmatter back in front of it.
+        const body = editor.storage.markdown.getMarkdown()
+        const frontmatter = frontmatterBlockRef.current
+        const markdown = frontmatter ? `${frontmatter}\n\n${body}` : body
 
         const validation = validateMarkdown(markdown)
         if (!validation.valid) {
