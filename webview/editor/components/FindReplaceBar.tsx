@@ -42,18 +42,28 @@ export function FindReplaceBar({ editor }: FindReplaceBarProps) {
 
   // Listen for open-find / open-find-replace custom events
   useEffect(() => {
+    // Cmd/Ctrl+F on an open bar refocuses the input and selects the old query.
+    const focusFindInput = () => {
+      setTimeout(() => {
+        const el = findInputRef.current;
+        if (!el) return;
+        el.focus();
+        el.select();
+      }, 50);
+    };
+
     const handleOpenFind = () => {
       setIsOpen(true);
       setShowReplace(false);
       editor.commands.openFind();
-      setTimeout(() => findInputRef.current?.focus(), 50);
+      focusFindInput();
     };
 
     const handleOpenFindReplace = () => {
       setIsOpen(true);
       setShowReplace(true);
       editor.commands.openFindReplace();
-      setTimeout(() => findInputRef.current?.focus(), 50);
+      focusFindInput();
     };
 
     window.addEventListener('open-find', handleOpenFind);

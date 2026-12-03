@@ -189,7 +189,7 @@
         "key": "ctrl+f",
         "mac": "cmd+f",
         "command": "pmtoolkit.find",
-        "when": "activeCustomEditorId == 'pmtoolkit.markdownEditor' && !pmtoolkit.findBarOpen"
+        "when": "activeCustomEditorId == 'pmtoolkit.markdownEditor'"
       },
       {
         "key": "ctrl+h",
