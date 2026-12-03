@@ -60,7 +60,8 @@ export type WebviewToExtensionMessage =
   | { type: 'findBarOpen'; open: boolean }
   | { type: 'acceptAllDiff' }
   | { type: 'rejectAllDiff' }
-  | { type: 'openWikiLink'; page: string };
+  | { type: 'openWikiLink'; page: string }
+  | { type: 'openSourceView' };
 
 /**
  * Template definition from YAML frontmatter

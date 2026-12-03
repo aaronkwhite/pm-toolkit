@@ -470,6 +470,20 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             await exportToHtml(document, message.html);
             break;
 
+          case 'openSourceView':
+            // Open the markdown source in the text editor beside this view.
+            try {
+              await vscode.commands.executeCommand(
+                'vscode.openWith',
+                document.uri,
+                'default',
+                { viewColumn: vscode.ViewColumn.Beside }
+              );
+            } catch (err) {
+              console.error('Failed to open source view:', err);
+            }
+            break;
+
           case 'findBarOpen':
             vscode.commands.executeCommand('setContext', 'pmtoolkit.findBarOpen', message.open);
             break;
