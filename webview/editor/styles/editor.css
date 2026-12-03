@@ -693,8 +693,12 @@ html, body {
 
 /* ===== Selection ===== */
 
+/* The 15% accent background is barely visible in dark themes. */
 .ProseMirror ::selection {
-  background-color: var(--pmtoolkit-accent-bg);
+  background-color: var(
+    --vscode-editor-selectionBackground,
+    color-mix(in srgb, var(--pmtoolkit-accent) 35%, transparent)
+  );
 }
 
 .ProseMirror .ProseMirror-selectednode {
